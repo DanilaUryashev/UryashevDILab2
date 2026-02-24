@@ -60,7 +60,7 @@ public class LabWork2 {
         System.out.println("\nНаименьшее время у " + minAddress + " с временем " + minTime + " мс");
 
         // Сохраняем результаты в файл
-       // saveResultsToFile(dnsArray, n);
+        saveResultsToFile(dnsArray, n);
 
         // Спрашиваем про рекурсивное чтение
         System.out.print("\nХотите просмотреть все сохранённые файлы? (Y/N): ");
