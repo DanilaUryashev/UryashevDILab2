@@ -5,41 +5,55 @@ public class LabWork2 {
     public static void main(String[] args) throws Exception {
         System.setOut(new PrintStream(System.out, true, "UTF-8"));
         Scanner scanner = new Scanner(System.in);
-        String dns1, dns2, dns3;
-        double awgDns1,awgDns2,awgDns3;
 
-        System.out.print("Автоматический ввод адресов? Если да напишите Y, если нет N\n");
+        System.out.print("Введите количество DNS-серверов: ");
+        int n = scanner.nextInt();
+        scanner.nextLine();
+
+        String[][] dnsArray = new String[3][n];
+
+        String[] dnsList = new String[n];
+        double[] avgTimes = new double[n];
+
+        System.out.print("Автоматический ввод адресов? Y/N: ");
         String choice = scanner.nextLine().trim().toUpperCase();
+
         if (choice.equals("Y")) {
-            dns1 = "mail.ru";
-            dns2 = "youtube.com";
-            dns3 = "twitch.tv";
+            String[] defaultDNS = {"mail.ru", "youtube.com", "twitch.tv", "google.com", "yandex.ru"};
+            for (int i = 0; i < n; i++) {
+                dnsList[i] = defaultDNS[i % defaultDNS.length];
+            }
         } else {
-            System.out.print("Введите адрес DNS1: ");
-            dns1 = scanner.nextLine();
-
-            System.out.print("Введите адрес DNS2: ");
-            dns2 = scanner.nextLine();
-
-            System.out.print("Введите адрес DNS3: ");
-            dns3 = scanner.nextLine();
+            for (int i = 0; i < n; i++) {
+                System.out.print("Введите адрес DNS-" + (i+1) + ": ");
+                dnsList[i] = scanner.nextLine();
+            }
         }
-        System.out.println("\nПроверка " + dns1 + ":");
-        awgDns1 = Ping(dns1);
 
-        System.out.println("\nПроверка " + dns2 + ":");
-        awgDns2 = Ping(dns2);
+        for (int i = 0; i < n; i++) {
+            System.out.println("\nПроверка " + dnsList[i] + ":");
+            avgTimes[i] = Ping(dnsList[i]);
 
-        System.out.println("\nПроверка " + dns3 + ":");
-        awgDns3 = Ping(dns3);
+            dnsArray[0][i] = dnsList[i];
+            dnsArray[1][i] = String.valueOf(avgTimes[i]);
+        }
 
-        double minAwgdns = (awgDns1 <= awgDns2 && awgDns1 <= awgDns3) ? awgDns1 :
-                (awgDns2 <= awgDns1 && awgDns2 <= awgDns3) ? awgDns2 : awgDns3;
+        System.out.println("\n=== МАССИВ 3×" + n + " ===");
+        System.out.println("IP-адрес\t\tСреднее время\t\t Доп. инфа");
+        for (int i = 0; i < n; i++) {
+            System.out.println(dnsArray[0][i] + "\t\t" + dnsArray[1][i] + " мс");
+        }
 
-        String awgAddress = (awgDns1 <= awgDns2 && awgDns1 <= awgDns3) ? dns1 :
-                (awgDns2 <= awgDns1 && awgDns2 <= awgDns3) ? dns2 : dns3;
+        double minTime = avgTimes[0];
+        String minAddress = dnsList[0];
+        for (int i = 1; i < n; i++) {
+            if (avgTimes[i] < minTime) {
+                minTime = avgTimes[i];
+                minAddress = dnsList[i];
+            }
+        }
 
-        System.out.println("\nНаименьшее время у "+awgAddress +" с временем "+ minAwgdns + "мс" );
+        System.out.println("\nНаименьшее время у " + minAddress + " с временем " + minTime + " мс");
     }
 
     private static double Ping(String dns) throws IOException {
